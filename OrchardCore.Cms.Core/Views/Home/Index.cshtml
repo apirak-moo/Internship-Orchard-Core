@@ -1,0 +1,9 @@
+﻿@model Models.HomeViewModel;
+
+<section class="home">
+    <h1>@Model.Title</h1>
+
+    <h2>@Model.HeroText</h2>
+
+    @Html.Raw(Model.Description)
+</section>

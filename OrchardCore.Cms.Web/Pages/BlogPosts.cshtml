@@ -1,0 +1,79 @@
+﻿@page "{contentItemId?}"
+@model OrchardCore.Cms.Web.Pages.BlogPostsModel
+@using OrchardCore.ContentManagement
+@using System.Globalization
+
+@inject OrchardCore.IOrchardHelper Orchard
+
+@{
+
+    string title = "ไม่พบข้อมูล";
+    string? imageUrl = null;
+    string bodyContent = "";
+    string createdDate = "";
+
+    if (Model.TargetContentItem != null)
+    {
+        var item = Model.TargetContentItem;
+
+        title = item.DisplayText;
+
+        createdDate = item.CreatedUtc.GetValueOrDefault().ToString("d MMMM yyyy", new CultureInfo("th-TH"));
+
+        var bannerField = item.Content.BlogPosts?.Banner;
+        if (bannerField is not null &&
+            bannerField.Paths is not null &&
+            bannerField.Paths.Count > 0 
+        )
+        {
+            imageUrl = Orchard.AssetUrl((string)bannerField!.Paths[0]);
+        }
+        if (item.Content.MarkdownBodyPart.Markdown is not null)
+        {
+            bodyContent = (string)item.Content.MarkdownBodyPart.Markdown;
+        }
+        
+    }
+}
+
+<div class="container mt-5 mb-5">
+    @if (Model.TargetContentItem != null)
+    {
+        <article>
+            <header class="mb-4">
+                <h1 class="fw-bolder mb-1">@title</h1>
+                <div class="text-muted fst-italic mb-2">โพสต์เมื่อ: @createdDate</div>
+            </header>
+
+            @if (!string.IsNullOrEmpty(imageUrl))
+            {
+                <figure class="mb-4">
+                    <img class="img-fluid rounded" src="@imageUrl" alt="@title" style="width:100%; max-height: 500px; object-fit: cover;" />
+                </figure>
+            }
+
+            <section class="mb-5">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <p class="card-text" style="white-space: pre-wrap;">
+                            @bodyContent
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </article>
+
+        <div class="mt-3">
+            <a href="/blog-posts" class="btn btn-secondary">&larr; กลับหน้ารวม</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center" role="alert">
+            <h4 class="alert-heading">ไม่พบข้อมูล!</h4>
+            <p>ไม่พบบทความที่คุณค้นหา หรือรหัสบทความไม่ถูกต้อง</p>
+            <hr>
+            <a href="/" class="btn btn-primary">กลับหน้าแรก</a>
+        </div>
+    }
+</div>
